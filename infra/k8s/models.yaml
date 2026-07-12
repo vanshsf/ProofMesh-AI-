@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: reasoner, namespace: proofmesh }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: proofmesh-reasoner } }
+  template:
+    metadata: { labels: { app: proofmesh-reasoner } }
+    spec:
+      nodeSelector: { accelerator: nvidia-a100-80gb }
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.12.0
+          args: ["--model", "Qwen/Qwen3-30B-A3B-Instruct-2507", "--host", "0.0.0.0", "--port", "8000", "--max-model-len", "65536", "--gpu-memory-utilization", "0.92", "--enable-prefix-caching", "--api-key", "$(LOCAL_LLM_API_KEY)"]
+          envFrom: [{ secretRef: { name: proofmesh-secrets } }]
+          ports: [{ containerPort: 8000 }]
+          resources: { limits: { nvidia.com/gpu: "1", memory: 96Gi }, requests: { cpu: "8", memory: 64Gi, nvidia.com/gpu: "1" } }
+          volumeMounts: [{ name: models, mountPath: /root/.cache/huggingface }]
+      volumes: [{ name: models, persistentVolumeClaim: { claimName: model-cache } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: reasoner, namespace: proofmesh }
+spec: { selector: { app: proofmesh-reasoner }, ports: [{ port: 8000, targetPort: 8000 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: model-runtime, namespace: proofmesh }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: proofmesh-model-runtime } }
+  template:
+    metadata: { labels: { app: proofmesh-model-runtime } }
+    spec:
+      nodeSelector: { accelerator: nvidia-l40s-48gb }
+      containers:
+        - name: runtime
+          image: ghcr.io/your-org/proofmesh-model-runtime:1.0.0
+          ports: [{ containerPort: 8090 }]
+          envFrom: [{ configMapRef: { name: proofmesh-config } }, { secretRef: { name: proofmesh-secrets } }]
+          resources: { limits: { nvidia.com/gpu: "1", memory: 64Gi }, requests: { cpu: "8", memory: 48Gi, nvidia.com/gpu: "1" } }
+          volumeMounts: [{ name: models, mountPath: /models/huggingface }]
+      volumes: [{ name: models, persistentVolumeClaim: { claimName: model-cache } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: model-runtime, namespace: proofmesh }
+spec: { selector: { app: proofmesh-model-runtime }, ports: [{ port: 8090, targetPort: 8090 }] }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: model-cache, namespace: proofmesh }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 500Gi } }
+  storageClassName: fast-nvme

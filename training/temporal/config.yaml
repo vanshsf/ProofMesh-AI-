@@ -1,0 +1,12 @@
+base_model: microsoft/deberta-v3-large
+train_file: data/processed/temporal/train.jsonl
+validation_file: data/processed/temporal/validation.jsonl
+output_dir: artifacts/models/proofmesh-temporal-ner
+max_length: 1024
+learning_rate: 1.0e-5
+batch_size: 4
+gradient_accumulation_steps: 8
+epochs: 4
+bf16: true
+seed: 42
+labels: [O, B-PUBLICATION_DATE, I-PUBLICATION_DATE, B-EFFECTIVE_FROM, I-EFFECTIVE_FROM, B-EFFECTIVE_UNTIL, I-EFFECTIVE_UNTIL, B-REVISION_DATE, I-REVISION_DATE]

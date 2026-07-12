@@ -1,0 +1,30 @@
+imagePullPolicy: IfNotPresent
+api:
+  image: ghcr.io/your-org/proofmesh-api:1.0.0
+  replicas: 3
+web:
+  image: ghcr.io/your-org/proofmesh-web:1.0.0
+  replicas: 2
+modelRuntime:
+  image: ghcr.io/your-org/proofmesh-model-runtime:1.0.0
+  replicas: 1
+reasoner:
+  image: vllm/vllm-openai:v0.12.0
+  model: Qwen/Qwen3-30B-A3B-Instruct-2507
+  gpu: 1
+workers:
+  ingestionReplicas: 3
+  auditReplicas: 2
+config:
+  environment: production
+  apiPrefix: /api/v1
+  internalApiUrl: http://proofmesh-api:8080/api/v1
+  localLlmBaseUrl: http://proofmesh-reasoner:8000/v1
+  modelRuntimeUrl: http://proofmesh-model-runtime:8090
+secretName: proofmesh-secrets
+configMapName: proofmesh-config
+ingress:
+  enabled: true
+  className: nginx
+  host: proofmesh.example.com
+  tlsSecret: proofmesh-tls

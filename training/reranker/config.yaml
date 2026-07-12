@@ -1,0 +1,12 @@
+base_model: Qwen/Qwen3-Reranker-8B
+train_file: data/processed/reranker/train.jsonl
+validation_file: data/processed/reranker/validation.jsonl
+output_dir: artifacts/models/proofmesh-reranker
+learning_rate: 2.0e-6
+batch_size: 1
+gradient_accumulation_steps: 32
+epochs: 1
+max_length: 4096
+bf16: true
+seed: 42
+mlflow_experiment: proofmesh-reranker

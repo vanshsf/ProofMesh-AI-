@@ -1,0 +1,13 @@
+stages:
+  prepare_verifier:
+    cmd: python scripts/prepare_datasets.py --task verifier
+    deps: [scripts/prepare_datasets.py, data/raw]
+    outs: [data/processed/verifier]
+  train_verifier:
+    cmd: python training/verifier/train.py --config training/verifier/config.yaml
+    deps: [training/verifier/train.py, training/verifier/config.yaml, data/processed/verifier]
+    outs: [artifacts/models/proofmesh-verifier]
+  evaluate:
+    cmd: python evaluation/run_all.py --config evaluation/config.yaml
+    deps: [evaluation, artifacts/models]
+    metrics: [artifacts/evaluation/metrics.json]

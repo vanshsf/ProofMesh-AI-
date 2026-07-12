@@ -1,0 +1,34 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["apps/web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "S", "RUF"]
+ignore = ["S101", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["S603", "S607"]
+"training/*" = ["S603", "S607"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["apps/api/tests"]
+markers = [
+  "integration: requires external services",
+  "gpu: requires CUDA and model weights",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["apps/api/proofmesh"]
+
+[tool.coverage.report]
+fail_under = 0
+show_missing = true

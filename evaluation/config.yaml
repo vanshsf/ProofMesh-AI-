@@ -1,0 +1,8 @@
+retrieval_results: artifacts/evaluation/retrieval_predictions.jsonl
+verification_results: artifacts/evaluation/verifier_predictions.jsonl
+temporal_results: artifacts/evaluation/temporal_predictions.jsonl
+e2e_results: artifacts/evaluation/e2e_predictions.jsonl
+output: artifacts/evaluation/metrics.json
+k_values: [1, 5, 10]
+calibration_bins: 15
+required_coverage: 0.90

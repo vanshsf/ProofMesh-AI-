@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "proofmesh.name" . }}-api
+  labels: {{- include "proofmesh.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector: { matchLabels: { app: proofmesh-api } }
+  template:
+    metadata: { labels: { app: proofmesh-api } }
+    spec:
+      containers:
+        - name: api
+          image: {{ .Values.api.image }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          ports: [{ containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: {{ .Values.configMapName }} } }, { secretRef: { name: {{ .Values.secretName }} } }]
+          readinessProbe: { httpGet: { path: /api/v1/health, port: 8080 }, initialDelaySeconds: 10 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: {{ include "proofmesh.name" . }}-web }
+spec:
+  replicas: {{ .Values.web.replicas }}
+  selector: { matchLabels: { app: proofmesh-web } }
+  template:
+    metadata: { labels: { app: proofmesh-web } }
+    spec:
+      containers:
+        - name: web
+          image: {{ .Values.web.image }}
+          ports: [{ containerPort: 3000 }]
+          env: [{ name: API_INTERNAL_URL, value: {{ .Values.config.internalApiUrl | quote }} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: {{ include "proofmesh.name" . }}-worker-ingestion }
+spec:
+  replicas: {{ .Values.workers.ingestionReplicas }}
+  selector: { matchLabels: { app: proofmesh-worker-ingestion } }
+  template:
+    metadata: { labels: { app: proofmesh-worker-ingestion } }
+    spec:
+      containers:
+        - name: worker
+          image: {{ .Values.api.image }}
+          command: ["celery", "-A", "proofmesh.tasks.celery_app:celery_app", "worker", "-Q", "ingestion", "--loglevel=INFO"]
+          envFrom: [{ configMapRef: { name: {{ .Values.configMapName }} } }, { secretRef: { name: {{ .Values.secretName }} } }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: {{ include "proofmesh.name" . }}-worker-audits }
+spec:
+  replicas: {{ .Values.workers.auditReplicas }}
+  selector: { matchLabels: { app: proofmesh-worker-audits } }
+  template:
+    metadata: { labels: { app: proofmesh-worker-audits } }
+    spec:
+      containers:
+        - name: worker
+          image: {{ .Values.api.image }}
+          command: ["celery", "-A", "proofmesh.tasks.celery_app:celery_app", "worker", "-Q", "audits", "--loglevel=INFO"]
+          envFrom: [{ configMapRef: { name: {{ .Values.configMapName }} } }, { secretRef: { name: {{ .Values.secretName }} } }]

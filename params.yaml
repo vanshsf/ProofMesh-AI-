@@ -1,0 +1,11 @@
+retrieval:
+  top_k: 40
+  rerank_top_k: 12
+verification:
+  contradiction_threshold: 0.35
+  minimum_claim_confidence: 0.80
+calibration:
+  alpha: 0.10
+quality:
+  required_material_coverage: 0.90
+  minimum_source_diversity: 0.45

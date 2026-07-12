@@ -1,0 +1,14 @@
+base_model: MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+train_file: data/processed/verifier/train.jsonl
+validation_file: data/processed/verifier/validation.jsonl
+output_dir: artifacts/models/proofmesh-verifier
+max_length: 1024
+learning_rate: 1.0e-5
+batch_size: 4
+gradient_accumulation_steps: 8
+epochs: 3
+warmup_ratio: 0.08
+weight_decay: 0.01
+bf16: true
+seed: 42
+mlflow_experiment: proofmesh-verifier

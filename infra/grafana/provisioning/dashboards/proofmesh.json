@@ -1,0 +1,13 @@
+{
+  "title": "ProofMesh AI Operations",
+  "uid": "proofmesh-ops",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {"type":"stat","title":"Documents ingested","gridPos":{"x":0,"y":0,"w":6,"h":5},"targets":[{"expr":"proofmesh_documents_ingested_total"}]},
+    {"type":"stat","title":"Released audits","gridPos":{"x":6,"y":0,"w":6,"h":5},"targets":[{"expr":"proofmesh_audits_completed_total{status=\"released\"}"}]},
+    {"type":"timeseries","title":"Model request rate","gridPos":{"x":0,"y":5,"w":12,"h":8},"targets":[{"expr":"rate(proofmesh_model_requests_total[5m])"}]},
+    {"type":"timeseries","title":"Retrieval p95 latency","gridPos":{"x":12,"y":5,"w":12,"h":8},"targets":[{"expr":"histogram_quantile(0.95, sum(rate(proofmesh_retrieval_seconds_bucket[5m])) by (le))"}]}
+  ]
+}
